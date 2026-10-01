@@ -1,0 +1,21 @@
+# Environment
+
+## Mobile
+EXPO_PUBLIC_API_URL=
+EXPO_PUBLIC_ENV=
+
+## API
+NODE_ENV=development
+PORT=4000
+DATABASE_URL=
+JWT_SECRET=
+EXPO_ACCESS_TOKEN=
+CORS_ORIGINS=
+
+## Ingestion
+SBP_SOURCE_URL=
+NATIONAL_SAVINGS_SOURCE_URL=
+FBR_SOURCE_URL=
+FUEL_SOURCE_URL=
+
+Do not commit real secrets. Commit only `.env.example`.

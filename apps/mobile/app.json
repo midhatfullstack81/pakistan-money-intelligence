@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Pakistan Money Intelligence",
+    "slug": "pakistan-money-intelligence",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pmi",
+    "plugins": [
+      "expo-notifications"
+    ]
+  }
+}
