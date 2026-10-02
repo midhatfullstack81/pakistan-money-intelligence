@@ -6,13 +6,21 @@ import { PlannerScreen } from '../screens/PlannerScreen';
 import { PortfolioScreen } from '../screens/PortfolioScreen';
 import { RatesScreen } from '../screens/RatesScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { colors } from '../theme';
 
 const Tab = createBottomTabNavigator();
 
 export function AppNavigator() {
   return (
     <NavigationContainer>
-      <Tab.Navigator>
+      <Tab.Navigator
+        screenOptions={{
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.textMuted,
+          headerStyle: { backgroundColor: colors.card },
+          headerTitleStyle: { color: colors.text }
+        }}
+      >
         <Tab.Screen name="Home" component={HomeScreen} />
         <Tab.Screen name="Planner" component={PlannerScreen} />
         <Tab.Screen name="Portfolio" component={PortfolioScreen} />
