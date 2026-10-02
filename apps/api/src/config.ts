@@ -1,14 +1,15 @@
-import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { config as loadEnv } from 'dotenv';
 import { z } from 'zod';
 
 // Reads the .env file in the repo root (if present).
-loadEnv({ path: resolve(process.cwd(), '../../.env') });
+loadEnv({ path: fileURLToPath(new URL('../../../.env', import.meta.url)) });
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
-  CORS_ORIGINS: z.string().default('')
+  CORS_ORIGINS: z.string().default(''),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required')
 });
 
 const parsed = envSchema.safeParse(process.env);
