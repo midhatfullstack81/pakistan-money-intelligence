@@ -1,0 +1,13 @@
+{
+  "name": "@pmi/calculator",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/profit.ts",
+  "types": "src/profit.ts",
+  "dependencies": {
+    "@pmi/shared": "*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
