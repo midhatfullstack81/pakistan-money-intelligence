@@ -1,0 +1,21 @@
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import { config } from './config';
+import { errorHandler, notFound } from './middleware/errorHandler';
+import { calculationsRouter } from './routes/calculations';
+import { catalogRouter } from './routes/catalog';
+import { healthRouter } from './routes/health';
+
+export const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: config.corsOrigins.length > 0 ? config.corsOrigins : false }));
+app.use(express.json());
+
+app.use(healthRouter);
+app.use('/api/v1', catalogRouter);
+app.use('/api/v1', calculationsRouter);
+
+app.use(notFound);
+app.use(errorHandler);
