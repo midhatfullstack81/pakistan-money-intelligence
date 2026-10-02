@@ -8,6 +8,10 @@
     "@pmi/shared": "*"
   },
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.11"
   }
 }
