@@ -6,6 +6,7 @@ import { errorHandler, notFound } from './middleware/errorHandler';
 import { calculationsRouter } from './routes/calculations';
 import { catalogRouter } from './routes/catalog';
 import { healthRouter } from './routes/health';
+import { productsRouter } from './routes/products';
 import { taxRulesRouter } from './routes/taxRules';
 
 export const app = express();
@@ -16,6 +17,7 @@ app.use(express.json());
 
 app.use(healthRouter);
 app.use('/api/v1', catalogRouter);
+app.use('/api/v1', productsRouter);
 app.use('/api/v1', taxRulesRouter);
 app.use('/api/v1', calculationsRouter);
 

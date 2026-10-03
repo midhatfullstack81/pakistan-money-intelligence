@@ -49,3 +49,33 @@ export interface TaxRule {
   sourceUrl: string | null;
   documentReference: string | null;
 }
+
+
+export type Compliance = 'islamic' | 'conventional';
+
+export interface ProductRate {
+  rate: number;
+  rateType: string;
+  payoutFrequency: string;
+  tenorMonths: number | null;
+  minimumBalance: number | null;
+  maximumBalance: number | null;
+  effectiveFrom: string;
+  verifiedAt: string | null;
+  fetchedAt: string | null;
+  sourceUrl: string | null;
+  documentReference: string | null;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  category: string;
+  compliance: Compliance;
+  eligibilityNote: string | null;
+  providerName: string;
+  providerShortName: string | null;
+  providerType: string;
+  /** Newest verified rate in force today, or null when none is verified yet. */
+  latestRate: ProductRate | null;
+}

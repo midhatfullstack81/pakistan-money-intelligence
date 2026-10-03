@@ -3,23 +3,6 @@ import { pool } from '../db/pool';
 
 export const catalogRouter = Router();
 
-catalogRouter.get('/products', async (_req, res) => {
-  const result = await pool.query(`
-    select
-      p.id,
-      p.name,
-      p.category,
-      p.compliance,
-      v.name as provider_name,
-      v.provider_type
-    from financial_products p
-    join providers v on v.id = p.provider_id
-    where p.is_active
-    order by v.name, p.name
-  `);
-  res.json({ data: result.rows });
-});
-
 // Newest currently-valid rate for each product, with its source and freshness.
 catalogRouter.get('/rates/latest', async (_req, res) => {
   const result = await pool.query(`
