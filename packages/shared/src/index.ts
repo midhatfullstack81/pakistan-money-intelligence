@@ -79,3 +79,11 @@ export interface Product {
   /** Newest verified rate in force today, or null when none is verified yet. */
   latestRate: ProductRate | null;
 }
+
+
+export interface CompareItem {
+  product: Product;
+  rate: ProductRate;
+  summary: ProfitProjection;
+  monthlyEquivalent: number;
+}

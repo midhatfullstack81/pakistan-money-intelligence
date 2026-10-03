@@ -11,6 +11,7 @@ import { useTaxRules } from '../hooks/useTaxRules';
 import { apiPost } from '../services/api';
 import { colors, spacing } from '../theme';
 import { formatRs } from '../utils/format';
+import { CompareSection } from '../components/CompareSection';
 
 type DurationChoice = '1' | '3' | '5' | 'custom';
 type IncomeMode = 'payout' | 'reinvest';
@@ -251,6 +252,7 @@ export function PlannerScreen() {
               Estimate only. Actual profit depends on the bank or scheme, rate changes and tax rules.
             </Text>
           </View>
+          <CompareSection input={result.input} />
         </>
       )}
     </ScrollView>
