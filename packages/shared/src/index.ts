@@ -26,3 +26,26 @@ export interface ProfitCalculationResult {
   /** Fixed 1, 3 and 5-year projections. */
   projections: ProfitProjection[];
 }
+
+
+export type FilerStatus = 'filer' | 'non_filer';
+
+export type TaxCategory =
+  | 'bank_deposit'
+  | 'national_savings'
+  | 'government_securities'
+  | 'other';
+
+export interface TaxRule {
+  id: string;
+  name: string;
+  category: TaxCategory;
+  filerStatus: FilerStatus;
+  ratePercent: number;
+  /** Free-text note on thresholds or conditions, e.g. profit limits. */
+  appliesTo: string | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  sourceUrl: string | null;
+  documentReference: string | null;
+}

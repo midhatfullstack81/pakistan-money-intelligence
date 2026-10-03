@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { ProfitCalculationInput, ProfitCalculationResult } from '@pmi/shared';
+import type {
+  FilerStatus,
+  ProfitCalculationInput,
+  ProfitCalculationResult
+} from '@pmi/shared';
 import { Field } from '../components/Field';
 import { Segmented } from '../components/Segmented';
+import { useTaxRules } from '../hooks/useTaxRules';
 import { apiPost } from '../services/api';
 import { colors, spacing } from '../theme';
 import { formatRs } from '../utils/format';
@@ -34,8 +39,11 @@ function ResultRow({ label, value, strong }: { label: string; value: string; str
 }
 
 export function PlannerScreen() {
+  const { rules, loading: rulesLoading } = useTaxRules();
+
   const [amount, setAmount] = useState('');
   const [annualRate, setAnnualRate] = useState('');
+  const [filerStatus, setFilerStatus] = useState<FilerStatus>('filer');
   const [taxRate, setTaxRate] = useState('');
   const [duration, setDuration] = useState<DurationChoice>('5');
   const [customYears, setCustomYears] = useState('');
@@ -44,7 +52,30 @@ export function PlannerScreen() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PlannerResult | null>(null);
 
+  // Until the Planner has a product picker, bank deposit rules are used.
+  const rule = rules.find(
+    (candidate) => candidate.category === 'bank_deposit' && candidate.filerStatus === filerStatus
+  );
+
+  // Switching status resets the tax field to that status's verified rate,
+  // or clears it when there is none, so a stale rate is never left behind.
+  useEffect(() => {
+    setTaxRate(rule ? String(rule.ratePercent) : '');
+  }, [rule?.id, filerStatus]);
+
   const amountValue = parseNumber(amount);
+
+  let taxHint: string;
+  if (rule) {
+    const parts = [`Verified rate: ${rule.name}`];
+    if (rule.appliesTo) parts.push(rule.appliesTo);
+    if (rule.sourceUrl) parts.push(`Source: ${rule.sourceUrl}`);
+    taxHint = parts.join('. ');
+  } else if (rulesLoading) {
+    taxHint = 'Checking for a verified tax rate...';
+  } else {
+    taxHint = 'No verified tax rate available yet. Enter the rate yourself.';
+  }
 
   function buildInput(): { input: ProfitCalculationInput } | { error: string } {
     const rateValue = parseNumber(annualRate);
@@ -100,7 +131,8 @@ export function PlannerScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.notice}>
-        Estimates only. The profit and tax rates are the values you enter, not verified data.
+        Estimates only. Rates shown are the values used for the calculation, and tax treatment can
+        vary by product and amount.
       </Text>
 
       <View style={styles.card}>
@@ -117,11 +149,25 @@ export function PlannerScreen() {
           onChangeText={setAnnualRate}
           placeholder="e.g. 10"
         />
+
+        <View style={styles.group}>
+          <Text style={styles.groupLabel}>Tax status</Text>
+          <Segmented
+            options={[
+              { label: 'Filer', value: 'filer' },
+              { label: 'Non-Filer', value: 'non_filer' }
+            ]}
+            value={filerStatus}
+            onChange={setFilerStatus}
+          />
+        </View>
+
         <Field
           label="Tax rate on profit (%)"
           value={taxRate}
           onChangeText={setTaxRate}
           placeholder="e.g. 15"
+          hint={taxHint}
         />
 
         <View style={styles.group}>
