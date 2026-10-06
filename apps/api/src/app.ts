@@ -5,6 +5,7 @@ import { config } from './config';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { calculationsRouter } from './routes/calculations';
 import { catalogRouter } from './routes/catalog';
+import { changesRouter } from './routes/changes';
 import { compareRouter } from './routes/compare';
 import { healthRouter } from './routes/health';
 import { portfolioRouter } from './routes/portfolio';
@@ -24,6 +25,7 @@ app.use('/api/v1', taxRulesRouter);
 app.use('/api/v1', calculationsRouter);
 app.use('/api/v1', compareRouter);
 app.use('/api/v1', portfolioRouter);
+app.use('/api/v1', changesRouter);
 
 app.use(notFound);
 app.use(errorHandler);

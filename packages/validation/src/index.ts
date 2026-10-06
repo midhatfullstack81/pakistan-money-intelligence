@@ -30,3 +30,19 @@ export const portfolioSummarySchema = z.object({
     .max(100),
   taxRate: z.number().min(0).max(100).nullable()
 });
+
+
+export const recentChangesSchema = z.object({
+  days: z.number().int().min(1).max(90).default(7),
+  holdings: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(64),
+        productId: z.string().uuid(),
+        amount: z.number().positive()
+      })
+    )
+    .max(100)
+    .default([]),
+  taxRate: z.number().min(0).max(100).nullable().default(null)
+});

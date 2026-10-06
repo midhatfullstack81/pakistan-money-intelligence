@@ -142,3 +142,22 @@ export interface PortfolioSummary {
   items: PortfolioSummaryItem[];
   totals: PortfolioTotals;
 }
+
+export interface RateChange {
+  id: string;
+  productId: string;
+  productName: string;
+  providerName: string;
+  providerType: string;
+  compliance: Compliance;
+  oldRate: number;
+  newRate: number;
+  effectiveFrom: string;
+  detectedAt: string;
+  /** Effect on the user's holdings of this product, or null if they hold none. */
+  portfolioImpact: {
+    amount: number;
+    annualImpactGross: number;
+    annualImpactNet: number | null;
+  } | null;
+}
