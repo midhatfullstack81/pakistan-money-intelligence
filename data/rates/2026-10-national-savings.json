@@ -1,0 +1,47 @@
+{
+  "verified": true,
+  "rates": [
+    {
+      "provider": "National Savings (CDNS)",
+      "product": "Regular Income Certificate",
+      "rate": 11.76,
+      "rateType": "variable",
+      "payoutFrequency": "monthly",
+      "effectiveFrom": "2026-10-01",
+      "notes": "Rs 980 monthly per Rs 100,000. CDNS revises rates periodically.",
+      "source": {
+        "url": "https://savings.gov.pk/wp-content/uploads/2026/10/RIC_wef_01X26.pdf",
+        "documentReference": "RIC profit rates table, row 01-Oct-26 to date",
+        "type": "national_savings"
+      }
+    },
+    {
+      "provider": "National Savings (CDNS)",
+      "product": "Defence Savings Certificate",
+      "rate": 11.8,
+      "rateType": "variable",
+      "payoutFrequency": "at_maturity",
+      "effectiveFrom": "2026-10-01",
+      "notes": "The source table lists redemption values per Rs 100,000 for years 1 to 10.",
+      "source": {
+        "url": "https://savings.gov.pk/wp-content/uploads/2026/10/Defence-Saving-Certificate_wef01X26-DSC.pdf",
+        "documentReference": "DSC profit rates table, row 01-Oct-26 to date",
+        "type": "national_savings"
+      }
+    },
+    {
+      "provider": "National Savings (CDNS)",
+      "product": "Behbood Savings Certificate",
+      "rate": 12.72,
+      "rateType": "variable",
+      "payoutFrequency": "monthly",
+      "effectiveFrom": "2026-10-01",
+      "notes": "Rs 1,060 monthly per Rs 100,000. Restricted to eligible holders.",
+      "source": {
+        "url": "https://savings.gov.pk/wp-content/uploads/2026/10/BSC-PBA-SFWA_wef01X26.pdf",
+        "documentReference": "BSC/PBA/SFWA profit rates table, row 01-Oct-26 to date",
+        "type": "national_savings"
+      }
+    }
+  ]
+}
