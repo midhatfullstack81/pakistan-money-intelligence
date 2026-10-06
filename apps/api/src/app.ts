@@ -7,6 +7,7 @@ import { calculationsRouter } from './routes/calculations';
 import { catalogRouter } from './routes/catalog';
 import { compareRouter } from './routes/compare';
 import { healthRouter } from './routes/health';
+import { portfolioRouter } from './routes/portfolio';
 import { productsRouter } from './routes/products';
 import { taxRulesRouter } from './routes/taxRules';
 
@@ -22,6 +23,7 @@ app.use('/api/v1', productsRouter);
 app.use('/api/v1', taxRulesRouter);
 app.use('/api/v1', calculationsRouter);
 app.use('/api/v1', compareRouter);
+app.use('/api/v1', portfolioRouter);
 
 app.use(notFound);
 app.use(errorHandler);

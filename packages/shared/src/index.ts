@@ -87,3 +87,58 @@ export interface CompareItem {
   summary: ProfitProjection;
   monthlyEquivalent: number;
 }
+
+
+export interface PortfolioHoldingInput {
+  id: string;
+  amount: number;
+  /** Current verified annual rate (%), or null when the product has none. */
+  currentRate: number | null;
+  /** Rate (%) when the holding was saved, or null if unknown. */
+  savedRate: number | null;
+}
+
+export interface PortfolioHoldingResult {
+  id: string;
+  /** Share of the total portfolio amount, in percent. */
+  share: number;
+  grossAnnual: number | null;
+  taxAnnual: number | null;
+  netAnnual: number | null;
+  netMonthly: number | null;
+  /** currentRate minus savedRate, in percentage points. */
+  rateChange: number | null;
+  annualImpactGross: number | null;
+  annualImpactNet: number | null;
+}
+
+export interface PortfolioTotals {
+  amount: number;
+  /** Amount in holdings that have a verified rate. */
+  pricedAmount: number;
+  grossAnnual: number;
+  taxAnnual: number | null;
+  netAnnual: number | null;
+  netMonthly: number | null;
+}
+
+export interface PortfolioCalculation {
+  items: PortfolioHoldingResult[];
+  totals: PortfolioTotals;
+}
+
+export interface PortfolioSummaryItem extends PortfolioHoldingResult {
+  productId: string;
+  productName: string;
+  providerName: string;
+  compliance: Compliance;
+  amount: number;
+  currentRate: number | null;
+  rateEffectiveFrom: string | null;
+  sourceUrl: string | null;
+}
+
+export interface PortfolioSummary {
+  items: PortfolioSummaryItem[];
+  totals: PortfolioTotals;
+}
