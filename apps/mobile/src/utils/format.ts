@@ -10,3 +10,15 @@ export function formatRs(value: number): string {
     : lastThree;
   return `${sign}Rs. ${grouped}`;
 }
+
+export function parseNumber(text: string): number {
+  if (text.trim() === '') return Number.NaN;
+  return Number(text.replace(/[,\s]/g, ''));
+}
+
+/** Like formatRs, but with an explicit + or - sign. */
+export function formatSignedRs(value: number): string {
+  const rounded = Math.round(value);
+  const sign = rounded > 0 ? '+' : rounded < 0 ? '-' : '';
+  return `${sign}${formatRs(Math.abs(rounded))}`;
+}

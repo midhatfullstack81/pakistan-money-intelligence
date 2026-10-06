@@ -3,25 +3,30 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import type { CompareItem, ProfitCalculationInput } from '@pmi/shared';
 import type { ComplianceFilter } from '../hooks/useProducts';
 import { apiPost } from '../services/api';
+import { usePortfolio } from '../store/portfolio';
 import { colors, spacing } from '../theme';
 import { formatRs } from '../utils/format';
 import { Segmented } from './Segmented';
 
 export function CompareSection({ input }: { input: ProfitCalculationInput }) {
+  const { addHolding } = usePortfolio();
   const [compliance, setCompliance] = useState<ComplianceFilter>('all');
   const [items, setItems] = useState<CompareItem[] | null>(null);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Results belong to one set of inputs, so clear them when the inputs change.
   useEffect(() => {
     setItems(null);
+    setSavedIds([]);
     setError(null);
   }, [input]);
 
   async function onCompare() {
     setLoading(true);
     setError(null);
+    setSavedIds([]);
     try {
       const response = await apiPost<{ data: CompareItem[] }>('/api/v1/compare', {
         ...input,
@@ -34,6 +39,17 @@ export function CompareSection({ input }: { input: ProfitCalculationInput }) {
     } finally {
       setLoading(false);
     }
+  }
+
+  function onSave(item: CompareItem) {
+    addHolding({
+      productId: item.product.id,
+      productName: item.product.name,
+      providerName: item.product.providerName,
+      amount: input.amount,
+      savedRate: item.rate.rate
+    });
+    setSavedIds((current) => [...current, item.product.id]);
   }
 
   return (
@@ -63,37 +79,48 @@ export function CompareSection({ input }: { input: ProfitCalculationInput }) {
         <Text style={styles.muted}>No product with a verified rate matches yet.</Text>
       ) : null}
 
-      {items?.map((item, index) => (
-        <View key={item.product.id} style={styles.row}>
-          <Text style={styles.rank}>{index + 1}</Text>
-          <View style={styles.rowBody}>
-            <Text style={styles.provider}>{item.product.providerName}</Text>
-            <Text style={styles.name}>{item.product.name}</Text>
-            <Text style={styles.muted}>
-              {item.rate.rate}% · effective {item.rate.effectiveFrom}
-            </Text>
-            <Text style={styles.net}>Net profit {formatRs(item.summary.netProfit)}</Text>
-            <Text style={styles.muted}>
-              Projected value {formatRs(item.summary.projectedValue)} · about{' '}
-              {formatRs(item.monthlyEquivalent)} per month
-            </Text>
-            {item.product.eligibilityNote ? (
-              <Text style={styles.note}>{item.product.eligibilityNote}</Text>
-            ) : null}
-            {item.rate.sourceUrl ? (
-              <Pressable onPress={() => void Linking.openURL(item.rate.sourceUrl as string)}>
-                <Text style={styles.link}>Source</Text>
-              </Pressable>
-            ) : null}
+      {items?.map((item, index) => {
+        const saved = savedIds.includes(item.product.id);
+        return (
+          <View key={item.product.id} style={styles.row}>
+            <Text style={styles.rank}>{index + 1}</Text>
+            <View style={styles.rowBody}>
+              <Text style={styles.provider}>{item.product.providerName}</Text>
+              <Text style={styles.name}>{item.product.name}</Text>
+              <Text style={styles.muted}>
+                {item.rate.rate}% · effective {item.rate.effectiveFrom}
+              </Text>
+              <Text style={styles.net}>Net profit {formatRs(item.summary.netProfit)}</Text>
+              <Text style={styles.muted}>
+                Projected value {formatRs(item.summary.projectedValue)} · about{' '}
+                {formatRs(item.monthlyEquivalent)} per month
+              </Text>
+              {item.product.eligibilityNote ? (
+                <Text style={styles.note}>{item.product.eligibilityNote}</Text>
+              ) : null}
+              <View style={styles.actions}>
+                {item.rate.sourceUrl ? (
+                  <Pressable onPress={() => void Linking.openURL(item.rate.sourceUrl as string)}>
+                    <Text style={styles.link}>Source</Text>
+                  </Pressable>
+                ) : null}
+                <Pressable onPress={() => onSave(item)} disabled={saved}>
+                  <Text style={saved ? styles.saved : styles.link}>
+                    {saved ? 'Saved to portfolio' : 'Save to portfolio'}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
           </View>
-        </View>
-      ))}
+        );
+      })}
 
       {items && items.length > 0 ? (
         <Text style={styles.muted}>
           Uses the tax rate you entered ({input.taxRate}%) for every product, and a simple yearly
-          model. Actual payouts follow each scheme's own rules. Some products have investment
-          limits or eligibility rules, so check the provider before investing.
+          model. Saving adds the Planner amount to your portfolio, and you can change it in the
+          Portfolio tab. Some products have investment limits or eligibility rules, so check the
+          provider before investing.
         </Text>
       ) : null}
     </View>
@@ -126,5 +153,7 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: 16, fontWeight: '600' },
   net: { color: colors.text, fontWeight: '700', marginTop: spacing.xs },
   note: { color: colors.text, fontSize: 12 },
-  link: { color: colors.primary, fontSize: 12 }
+  actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.xs },
+  link: { color: colors.primary, fontSize: 12, fontWeight: '600' },
+  saved: { color: colors.textMuted, fontSize: 12 }
 });
