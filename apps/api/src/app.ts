@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { config } from './config';
 import { errorHandler, notFound } from './middleware/errorHandler';
@@ -14,8 +15,19 @@ import { taxRulesRouter } from './routes/taxRules';
 
 export const app = express();
 
+// The host puts a proxy in front of the API; trust it so each user's real address is used.
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins.length > 0 ? config.corsOrigins : false }));
+app.use(
+  rateLimit({
+    windowMs: 60_000,
+    limit: 120,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false
+  })
+);
 app.use(express.json());
 
 app.use(healthRouter);

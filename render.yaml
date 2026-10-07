@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: pmi-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --workspace=@pmi/api --include=dev && npm run build --workspace=@pmi/api
+    startCommand: npm run start --workspace=@pmi/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.6
+      - key: DATABASE_URL
+        sync: false
