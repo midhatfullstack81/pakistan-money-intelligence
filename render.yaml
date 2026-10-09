@@ -12,3 +12,5 @@ services:
         value: 20.19.6
       - key: DATABASE_URL
         sync: false
+      - key: DATABASE_SSL_CA_FILE
+        value: db/supabase-ca.crt

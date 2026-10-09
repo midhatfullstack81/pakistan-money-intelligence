@@ -62,9 +62,12 @@ async function run(): Promise<void> {
   const file = parsed.data;
   const status = file.verified ? 'verified' : 'unverified';
 
+  const caFile = process.env.DATABASE_SSL_CA_FILE;
   const client = new pg.Client({
     connectionString: databaseUrl,
-    ssl: { rejectUnauthorized: false }
+    ssl: caFile
+      ? { ca: await readFile(resolve(rootDir, caFile), 'utf8'), rejectUnauthorized: true }
+      : { rejectUnauthorized: false }
   });
   await client.connect();
 

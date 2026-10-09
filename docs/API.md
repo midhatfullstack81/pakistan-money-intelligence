@@ -1,37 +1,31 @@
-# API Outline
+# API
 
-## Public/mobile API
-GET /health
-GET /api/v1/products
-GET /api/v1/products/:id
-GET /api/v1/rates/latest
-GET /api/v1/rates/history
-GET /api/v1/sources
-GET /api/v1/fuel/latest
-GET /api/v1/fuel/history
-GET /api/v1/market/snapshot
+Base path: `/api/v1`. JSON in and out. Errors use one shape:
+`{ "error": { "code": "VALIDATION_ERROR", "message": "...", "issues": [...] } }`.
+Requests are limited to 120 per minute per address. All money figures are estimates.
 
-POST /api/v1/calculations/profit
-POST /api/v1/calculations/compare
-POST /api/v1/calculations/project
+## Health
 
-Portfolio:
-GET /api/v1/portfolio
-POST /api/v1/portfolio/holdings
-PATCH /api/v1/portfolio/holdings/:id
-DELETE /api/v1/portfolio/holdings/:id
-GET /api/v1/portfolio/impact
+- `GET /health` - service is up.
+- `GET /health/db` - database connection check.
 
-Notifications:
-POST /api/v1/devices
-GET /api/v1/notifications/preferences
-PATCH /api/v1/notifications/preferences
+## Products and rates
 
-## Admin/data API
-POST /api/v1/admin/ingestion/run
-GET /api/v1/admin/ingestion/runs
-GET /api/v1/admin/data-review
-POST /api/v1/admin/data-review/:id/approve
-POST /api/v1/admin/data-review/:id/reject
+- `GET /api/v1/products?compliance=islamic|conventional&q=text` - products with their newest
+  verified rate in force today (`latestRate` is null when none is verified).
+- `GET /api/v1/rates/latest` - newest valid rate per product, with source and freshness.
+- `GET /api/v1/tax-rules` - verified tax rules in force today (empty until verified).
+- `GET /api/v1/fuel/latest` - placeholder.
 
-Authentication/authorization should be added before exposing admin endpoints.
+## Calculations
+
+- `POST /api/v1/calculations/profit` - body: amount, annualRate, taxRate, years (max 50), reinvest.
+- `POST /api/v1/compare` - body: amount, taxRate, years, reinvest, optional compliance. Ranks verified
+  products by net profit, skipping products whose balance limits exclude the amount.
+- `POST /api/v1/portfolio/summary` - body: holdings (id, productId, amount, savedRate), taxRate or null.
+  Returns per-holding and total estimates at current verified rates.
+- `POST /api/v1/changes/recent` - body: days (1 to 90), holdings, taxRate. Returns recent rate changes
+  with the estimated yearly effect on matching holdings.
+
+Holdings are stored on the device. The app sends them with each request and nothing is kept
+on the server.
